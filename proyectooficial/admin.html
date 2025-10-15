@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Panel Admin — Control de Asistencias</title>
+  <link rel="stylesheet" href="admin-styles.css">
+  <link rel="icon" type="image/png" href="icono.png">
+  <script src="https://unpkg.com/lucide@latest"></script> <!-- Librería de íconos -->
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🔒 Bienvenido al panel Administrador</div>
+  <div class="user-area">
+    <span id="admin-email">Cargando...</span> <!-- Muestra el correo del admin -->
+    <button id="btn-logout">Cerrar sesión</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ====== PANEL PRINCIPAL ====== -->
+  <section class="panel" id="panel-home">
+    <h2 class="panel-title">Administrador de los datos del usuario</h2>
+    <div class="cards-grid">
+      <!-- Tarjetas con acciones principales -->
+      <div class="card-option" id="card-control">
+        <i data-lucide="clock" class="icon"></i>
+        <h3>Control de asistencia</h3>
+      </div>
+      <div class="card-option" id="card-edit">
+        <i data-lucide="users" class="icon"></i>
+        <h3>Editar usuarios</h3>
+      </div>
+      <div class="card-option" id="card-carreras">
+        <i data-lucide="book-open" class="icon"></i>
+        <h3>Agregar carrera</h3>
+      </div>
+      <div class="card-option" id="card-adduser">
+        <i data-lucide="user-plus" class="icon"></i>
+        <h3>Añadir usuario</h3>
+      </div>
+      <div class="card-option" id="card-delete">
+        <i data-lucide="user-x" class="icon"></i>
+        <h3>Eliminar usuario</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PANEL EDITAR USUARIOS ====== -->
+  <section class="panel hidden" id="panel-edit">
+    <h2>Editar Usuarios</h2>
+    <button class="btn-volver" onclick="showPanel(document.getElementById('panel-home'))">🔙 Regresar</button>
+    <div class="form-row">
+      <input id="search-user" placeholder="Buscar usuario por ID"> <!-- Buscar usuario -->
+      <button id="btn-search-user">Buscar</button>
+     
+    </div>
+    <div class="table-wrap">
+      <table id="users-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Carrera</th>
+            <th>Área</th>
+            <th>Mes</th>
+            <th>Horas</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody"></tbody> <!-- Aquí se llenan los usuarios buscados -->
+      </table>
+    </div>
+    <div class="actions">
+      <button id="btn-save-all" class="primary">Guardar cambios</button>
+      <span id="save-msg" class="msg"></span> <!-- Mensajes de guardado -->
+    </div>
+  </section>
+
+  <!-- ====== PANEL CARRERAS ====== -->
+  <section class="panel hidden" id="panel-carreras">
+    <h2>Gestionar Carreras</h2>
+    <button class="btn-volver" onclick="showPanel(document.getElementById('panel-home'))">🔙 Regresar</button>
+    <div class="form-row">
+      <input id="new-carrera" placeholder="Nueva carrera">
+      <button id="add-carrera">Añadir</button>
+    </div>
+    <ul id="list-carreras" class="list-edit"></ul> <!-- Lista de carreras -->
+  </section>
+
+  <!-- ====== PANEL AÑADIR USUARIO ====== -->
+  <section class="panel hidden" id="panel-adduser">
+    <h2>Añadir Nuevo Usuario</h2>
+    <button class="btn-volver" onclick="showPanel(document.getElementById('panel-home'))">🔙 Regresar</button>
+    <div class="form-row">
+      <input id="new-user-id" placeholder="ID del usuario (único)">
+      <input id="new-user-nombre" placeholder="Nombre completo">
+    </div>
+    <div class="form-row">
+      <select id="new-user-carrera">
+        <option value="">-- Seleccionar carrera --</option>
+      </select>
+      <input id="new-user-area" placeholder="Área del usuario">
+    </div>
+    <div class="actions">
+      <button id="btn-create-user" class="primary">Crear usuario</button>
+      <span id="create-msg" class="msg"></span> <!-- Mensajes de creación -->
+    </div>
+  </section>
+
+  <!-- ====== PANEL ELIMINAR ====== -->
+  <section class="panel hidden" id="panel-delete">
+    <h2>Eliminar usuario</h2>
+    <button class="btn-volver" onclick="showPanel(document.getElementById('panel-home'))">🔙 Regresar</button>
+    <div id="delete-list">
+      <div class="delete-header">
+        <span><b>ID</b></span>
+        <span><b>Nombre completo</b></span>
+        <span><b>Acción</b></span>
+      </div>
+      Cargando...
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// ===================== Configuración de Firebase =====================
+const firebaseConfig = {
+  apiKey: "AIzaSyAQWCuqqR8WPhAGUSDFb_32E1IATKA0ZCk",
+  authDomain: "proyecto-control-asistencias.firebaseapp.com",
+  projectId: "proyecto-control-asistencias",
+  storageBucket: "proyecto-control-asistencias.appspot.com",
+  messagingSenderId: "558101563015",
+  appId: "1:558101563015:web:2ba0586e1c803160701a22",
+  measurementId: "G-KCSE19ZVWX"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+// ===================== Elementos DOM =====================
+const adminEmail = document.getElementById('admin-email');
+const btnLogout = document.getElementById('btn-logout');
+const usersTbody = document.getElementById('users-tbody');
+const saveMsg = document.getElementById('save-msg');
+const btnSaveAll = document.getElementById('btn-save-all');
+
+const panelHome = document.getElementById('panel-home');
+const panelEdit = document.getElementById('panel-edit');
+const panelCarreras = document.getElementById('panel-carreras');
+const panelAddUser = document.getElementById('panel-adduser');
+const panelDelete = document.getElementById('panel-delete');
+
+const cardControl = document.getElementById('card-control');
+const cardEdit = document.getElementById('card-edit');
+const cardCarreras = document.getElementById('card-carreras');
+const cardAddUser = document.getElementById('card-adduser');
+const cardDelete = document.getElementById('card-delete');
+
+const inputNewCarrera = document.getElementById('new-carrera');
+const btnAddCarrera = document.getElementById('add-carrera');
+const listCarreras = document.getElementById('list-carreras');
+
+let carreras = []; // Almacena las carreras disponibles
+
+// ===================== FUNCIONES =====================
+
+// Carga las carreras desde Firestore
+async function loadCarreras() {
+  const snapCarr = await getDoc(doc(db,'gestion-de-area-carrera','carreras'));
+  carreras = snapCarr.exists() ? snapCarr.data().lista || [] : [];
+  fillAddUserSelects(); // Actualiza los selects de agregar usuario
+  if (!panelCarreras.classList.contains('hidden')) renderCarrerasList();
+}
+
+// Verifica si hay sesión activa de admin
+onAuthStateChanged(auth, async user => {
+  if(!user){ window.location.href='index.html'; return; }
+  adminEmail.textContent = user.email || '(sin email)';
+  await loadCarreras();
+  showPanel(panelHome);
+});
+
+// Cerrar sesión
+btnLogout.addEventListener('click', async()=>{ 
+  await signOut(auth); 
+  window.location.href='index.html'; 
+});
+
+// Muestra un panel y oculta los demás
+function showPanel(panel){
+  [panelHome,panelEdit,panelCarreras,panelAddUser,panelDelete].forEach(p=>{
+    if(p===panel) p.classList.remove('hidden'); else p.classList.add('hidden');
+  });
+  if (panel === panelCarreras) renderCarrerasList();
+  if (panel === panelAddUser) fillAddUserSelects();
+  if (panel === panelEdit) usersTbody.innerHTML = '';
+}
+window.showPanel = showPanel;
+
+// ===================== EVENTOS DE TARJETAS =====================
+cardControl.onclick = ()=>{ window.location.href='https://control-de-asistencias-eosin.vercel.app/'; };
+cardEdit.onclick = ()=>{ showPanel(panelEdit); };
+cardCarreras.onclick = ()=>{ showPanel(panelCarreras); renderCarrerasList(); };
+cardAddUser.onclick = ()=>showPanel(panelAddUser);
+cardDelete.onclick = ()=>{ showPanel(panelDelete); loadDeleteList(); };
+
+// ===================== CARRERAS =====================
+btnAddCarrera.addEventListener('click', async()=>{
+  const v = inputNewCarrera.value.trim();
+  if(!v) return;
+  if(!carreras.includes(v)) carreras.push(v);
+  await setDoc(doc(db,'gestion-de-area-carrera','carreras'),{lista:carreras}); // Guarda en Firestore
+  inputNewCarrera.value='';
+  renderCarrerasList();
+});
+
+// Renderiza la lista editable de carreras
+function renderCarrerasList(){
+  listCarreras.innerHTML = carreras.map((c,i)=> `
+    <li>
+      <input class="li-input" data-i="${i}" value="${c}">
+      <button class="li-save" data-i="${i}">💾</button>
+      <button class="li-del" data-i="${i}">❌</button>
+    </li>
+  `).join('')||'<p>No hay carreras.</p>';
+  fillAddUserSelects();
+}
+
+// Manejo de edición y eliminación de carreras
+listCarreras.addEventListener('click', async (ev) => {
+  const t = ev.target;
+  const i = t.dataset.i;
+  if (!i && i !== '0') return;
+  if (t.classList.contains('li-del')) {
+    carreras.splice(i,1);
+    await setDoc(doc(db,'gestion-de-area-carrera','carreras'),{lista:carreras});
+    renderCarrerasList();
+  } else if (t.classList.contains('li-save')) {
+    const input = listCarreras.querySelector(`input[data-i="${i}"]`);
+    carreras[i] = input.value.trim();
+    await setDoc(doc(db,'gestion-de-area-carrera','carreras'),{lista:carreras});
+    renderCarrerasList();
+  }
+});
+
+// Llena el select de carreras al añadir usuario
+function fillAddUserSelects(){
+  const cSel = document.getElementById('new-user-carrera');
+  cSel.innerHTML = '<option value="">-- Seleccione una carrera --</option>' + carreras.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+// ===================== EDITAR USUARIOS =====================
+async function searchUser() {
+  const userIdInput = document.getElementById('search-user');
+  const userId = userIdInput.value.trim();
+  if (!userId) return;
+
+  const docRef = doc(db, 'Asistencia-del-servicio', userId);
+  const snap = await getDoc(docRef);
+
+  if (!snap.exists()) {
+    usersTbody.innerHTML = '<tr><td colspan="6">Este usuario no se a encontrado</td></tr>';
+    userIdInput.value = ''; // Limpia el input
+    return;
+  }
+
+  const data = snap.data();
+  const tr = document.createElement('tr');
+  tr.dataset.id = userId;
+
+  const tdID = document.createElement('td'); tdID.textContent = userId; tr.appendChild(tdID);
+
+  const tdNombre = document.createElement('td');
+  const inputNombre = document.createElement('input'); inputNombre.type = 'text'; inputNombre.value = data.nombre || ''; inputNombre.className = 'input-nombre';
+  tdNombre.appendChild(inputNombre); tr.appendChild(tdNombre);
+
+  const tdCarr = document.createElement('td');
+  const selCarr = document.createElement('select'); selCarr.className = 'sel-carrera';
+  const optEmptyC = document.createElement('option'); optEmptyC.value = ''; optEmptyC.textContent = '-- Seleccionar --'; selCarr.appendChild(optEmptyC);
+  carreras.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; if(data.carrera === c) o.selected = true; selCarr.appendChild(o); });
+  tdCarr.appendChild(selCarr); tr.appendChild(tdCarr);
+
+  const tdArea = document.createElement('td'); const inputArea = document.createElement('input'); inputArea.type = 'text'; inputArea.className = 'input-area'; inputArea.value = data.area || ''; tdArea.appendChild(inputArea); tr.appendChild(tdArea);
+
+  const tdMes = document.createElement('td'); const selMes = document.createElement('select'); selMes.className = 'sel-mes';
+  const optEmptyM = document.createElement('option'); optEmptyM.value = ''; optEmptyM.textContent = '-- Sin meses --'; selMes.appendChild(optEmptyM);
+  const mesesKeys = Object.keys(data.meses || {});
+  mesesKeys.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = k; selMes.appendChild(o); });
+  if(mesesKeys.length > 0) selMes.value = mesesKeys[0];
+  tdMes.appendChild(selMes); tr.appendChild(tdMes);
+
+  const tdHoras = document.createElement('td'); const inputHoras = document.createElement('input'); inputHoras.type = 'text'; inputHoras.className = 'input-horas';
+  inputHoras.value = mesesKeys.length > 0 ? data.meses[mesesKeys[0]] || '' : '';
+  tdHoras.appendChild(inputHoras); tr.appendChild(tdHoras);
+
+  selMes.addEventListener('change', () => { inputHoras.value = selMes.value ? data.meses[selMes.value] || '' : ''; });
+
+  tr.dataset.original = JSON.stringify(data);
+  usersTbody.innerHTML = '';
+  usersTbody.appendChild(tr);
+
+  userIdInput.value = ''; // Limpia el input después de buscar
+}
+
+
+document.getElementById('btn-search-user').addEventListener('click', searchUser);
+
+// Guardar cambios de usuarios
+btnSaveAll.addEventListener('click', async () => {
+  const rows = document.querySelectorAll('#users-tbody tr');
+  if (rows.length === 0) { 
+    saveMsg.textContent = '⚠️ No hay ningún usuario cargado.'; 
+    setTimeout(()=>saveMsg.textContent='',3000);
+    return;
+  }
+
+  let cambios = 0;
+  saveMsg.textContent = 'Guardando.....';
+
+  for (const row of rows) {
+    const id = row.dataset.id;
+    const original = JSON.parse(row.dataset.original || '{}');
+    const nombre = row.querySelector('.input-nombre').value.trim();
+    const carrera = row.querySelector('.sel-carrera').value;
+    const area = row.querySelector('.input-area').value.trim();
+    const mes = row.querySelector('.sel-mes').value;
+    const horas = row.querySelector('.input-horas').value.trim();
+
+    const updateData = {};
+
+    if (nombre !== (original.nombre || '')) updateData.nombre = nombre;
+    if (carrera && carrera !== (original.carrera || '')) updateData.carrera = carrera;
+    if (area && area !== (original.area || '')) updateData.area = area;
+    if (mes && horas !== ((original.meses && original.meses[mes]) || '')) updateData[`meses.${mes}`] = horas;
+
+    if (Object.keys(updateData).length > 0) {
+      cambios++;
+      try { await updateDoc(doc(db, 'Asistencia-del-servicio', id), updateData); }
+      catch(err){ console.error(err); }
+    }
+  }
+
+  if (cambios === 0) { saveMsg.textContent = '⚠️ No se ha modificado nada.'; }
+  else { saveMsg.textContent = '✅ Los cambios fueron aguardados correctamente.'; }
+  setTimeout(()=>saveMsg.textContent='',4000);
+});
+
+// ===================== AÑADIR USUARIO =====================
+const btnCreateUser = document.getElementById('btn-create-user');
+const createMsg = document.getElementById('create-msg');
+
+btnCreateUser.addEventListener('click', async()=> {
+  const id = document.getElementById('new-user-id').value.trim();
+  const nombre = document.getElementById('new-user-nombre').value.trim();
+  const carrera = document.getElementById('new-user-carrera').value;
+  const area = document.getElementById('new-user-area').value.trim();
+
+  if(!id || !nombre){
+    createMsg.textContent = '⚠️ Falta ID o el nombre';
+    setTimeout(()=>createMsg.textContent='',3000);
+    return;
+  }
+
+  try {
+    const docRef = doc(db,'Asistencia-del-servicio',id);
+    const existing = await getDoc(docRef);
+    if(existing.exists()){
+      createMsg.textContent = '⚠️ Ya existe un usuario con ese ID(nombre).';
+      setTimeout(()=>createMsg.textContent='',3000);
+      return;
+    }
+
+    await setDoc(docRef,{nombre,carrera,area,meses:{}}); // Crea usuario
+    createMsg.textContent='✅ Usuario creado correctamente';
+    setTimeout(()=>createMsg.textContent='',3000);
+
+    document.getElementById('new-user-id').value='';
+    document.getElementById('new-user-nombre').value='';
+    document.getElementById('new-user-carrera').value='';
+    document.getElementById('new-user-area').value='';
+  } catch(err){
+    console.error(err);
+    createMsg.textContent='⚠️ Error al crear usuario';
+    setTimeout(()=>createMsg.textContent='',3000);
+  }
+});
+
+// ===================== ELIMINAR USUARIOS =====================
+async function loadDeleteList(){
+  const cont=document.getElementById('delete-list');
+  cont.innerHTML = `
+    <div class="delete-header">
+      <span><b>ID</b></span>
+      <span><b>Nombre completo</b></span>
+      <span><b>Acción</b></span>
+    </div>
+  `;
+  const snap=await getDocs(collection(db,'Asistencia-del-servicio'));
+  const html=snap.docs.map(d=>{
+    const data=d.data();
+    return `<div class="del-row">
+      <span>${d.id}</span>
+      <span>${data.nombre||''}</span>
+      <button class="btn-del" data-id="${d.id}">Eliminar</button>
+    </div>`;
+  }).join('')||'<p>No hay usuarios</p>';
+  cont.innerHTML += html;
+}
+
+// Eliminar usuario al dar clic
+document.getElementById('delete-list').addEventListener('click',async(ev)=>{
+  const t=ev.target;
+  if(!t.classList.contains('btn-del')) return;
+  const id=t.dataset.id;
+  if(confirm('¿Seguro que desea eliminar al usuario '+id+'?')){
+    await deleteDoc(doc(db,'Asistencia-del-servicio',id));
+    loadDeleteList();
+  }
+});
+
+// Selección visual de fila al hacer clic
+document.getElementById('delete-list').addEventListener('click', (e) => {
+  const row = e.target.closest('.del-row');
+  if (!row) return;
+
+  // Quita selección de otras filas
+  document.querySelectorAll('.del-row.selected').forEach(r => r.classList.remove('selected'));
+
+  // Aplica selección a la fila clicada
+  row.classList.add('selected');
+});
+
+// Inicializa los íconos Lucide
+lucide.createIcons();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,317 @@
+/* ====== RESET & BASE ====== */
+/* Quita márgenes/paddings por defecto y asegura box-sizing consistente */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+/* Estilos base del body: fuente, color de fondo y suavizado de fuentes */
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f4f6f8;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Estilo base para enlaces: heredarán color y sin subrayado */
+a { color: inherit; text-decoration: none; }
+
+/* ====== TOPBAR ====== */
+/* Barra superior con espacio entre elementos y color de fondo */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1e40af; /* azul */
+  color: #fff;
+  padding: 1rem 1.5rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* Nombre del panel o marca */
+.topbar .brand {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Contenedor del área de usuario (correo + botón logout) */
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.user-area span { font-size: 0.95rem; }
+
+/* Botón de cerrar sesión */
+.user-area button {
+  background-color: #ef4444; /* rojo */
+  color: #fff;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.user-area button:hover { filter: brightness(0.95); }
+
+/* ====== CONTENEDOR PRINCIPAL ====== */
+/* Centra y limita el ancho del contenido principal */
+.container {
+  max-width: 1200px;
+  margin: 1.75rem auto;
+  padding: 0 1rem;
+}
+
+/* ====== PANEL ====== */
+/* Cada sección/panel tiene fondo blanco, sombras y bordes redondeados */
+.panel {
+  background: #fff;
+  border-radius: 10px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(16,24,40,0.04);
+  margin-bottom: 1.5rem;
+}
+
+/* Títulos centrados de panel */
+.panel-title, section h2 {
+  font-size: 1.6rem;
+  color: #1e40af;
+  text-align: center;
+  margin-bottom: 1.25rem;
+  font-weight: 700;
+}
+
+/* ====== CARDS GRID ====== */
+/* Grid de tarjetas con opciones del panel principal */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* Estilo individual de cada tarjeta */
+.card-option {
+  background-color: #fff;
+  padding: 1.25rem;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  border: 1px solid rgba(15,23,42,0.04);
+  box-shadow: 0 3px 8px rgba(16,24,40,0.04);
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Efecto hover en tarjeta: se eleva y agrega sombra */
+.card-option:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 20px rgba(16,24,40,0.06);
+}
+
+/* Icono dentro de la tarjeta */
+.card-option .icon {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 0.5rem;
+  color: #1e40af;
+  display: block;
+  line-height: 1;
+}
+
+.card-option h3 {
+  font-size: 1rem;
+  color: #1e40af;
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+/* ====== UTILIDADES ====== */
+/* Ocultar elementos */
+.hidden { display: none !important; }
+
+/* ====== TABLAS ====== */
+/* Contenedor con scroll horizontal si tabla se desborda */
+.table-wrap { overflow-x: auto; margin-top: 1rem; }
+
+/* Estilo general de tabla */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(16,24,40,0.03);
+}
+
+table th, table td {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid #e6edf6;
+  text-align: left;
+  vertical-align: middle;
+  font-size: 0.95rem;
+}
+
+table th {
+  background-color: #1e40af;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+table tr:hover { background-color: #fbfbfe; }
+
+/* ====== INPUTS Y SELECTS ====== */
+/* Estilo base para inputs, selects y textarea */
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: #fff;
+}
+
+/* Efecto focus */
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #1e40af;
+  box-shadow: 0 0 0 4px rgba(30,64,175,0.08);
+}
+
+/* Ajuste de inputs en filas */
+.form-row {
+  display: flex;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.form-row input, .form-row select { flex: 1; min-width: 160px; }
+input[type="text"], select { height: 38px; }
+
+/* ====== BOTONES ====== */
+.actions {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+button.primary {
+  background-color: #1e40af;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  font-weight: 600;
+}
+button.primary:hover { background-color: #2659d6; }
+
+/* Mensajes de éxito/error */
+.msg { font-size: 0.95rem; color: #16a34a; }
+
+/* Botón volver */
+.btn-volver {
+  background-color: #eef2ff;
+  color: #1e3a8a;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.btn-volver:hover { background-color: #e0e7ff; }
+
+/* ====== LISTAS EDITABLES (Carreras) ====== */
+.list-edit { list-style: none; margin-top: 0.5rem; padding: 0; }
+
+.list-edit li {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  align-items: center;
+}
+
+.list-edit .li-input {
+  flex: 1;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: #fff;
+}
+
+/* Botones de guardar/eliminar al lado de cada item */
+.list-edit .li-save,
+.list-edit .li-del {
+  border: none;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  min-width: 44px;
+}
+.list-edit .li-save { background: #1e40af; color: #fff; }
+.list-edit .li-save:hover { filter: brightness(0.95); }
+.list-edit .li-del  { background: #ef4444; color: #fff; }
+.list-edit .li-del:hover { filter: brightness(0.95); }
+
+/* ====== PANEL ELIMINAR USUARIOS ====== */
+#delete-list { margin-top: 1rem; display: block; border-radius: 8px; overflow: hidden; border: 1px solid #e6eef9; }
+
+.delete-header {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  background: #0e6cc4;
+  color: #fff;
+  font-weight: 700;
+}
+
+.del-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+
+/* Efecto hover y selección en filas */
+.del-row:hover { background-color: #e8f0fe; transform: translateY(-2px); }
+.del-row.selected { background-color: #cde3ff; box-shadow: inset 0 0 0 2px #4285f4; }
+
+.btn-del {
+  background-color: #ef4444;
+  border: none;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.btn-del:hover { filter: brightness(0.95); }
+
+.del-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ====== TABLAS PEQUEÑAS ====== */
+table.mini th, table.mini td { padding: 0.45rem 0.6rem; font-size: 0.88rem; }
+
+/* ====== RESPONSIVE ====== */
+@media (max-width: 700px) {
+  .cards-grid { grid-template-columns: 1fr; }
+  .delete-header, .del-row { grid-template-columns: 1fr auto; gap: 0.5rem; }
+  .form-row { flex-direction: column; align-items: stretch; }
+}

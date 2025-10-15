@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Administrador</title>
+  <link rel="stylesheet" href="styles-admin.css">
+   <link rel="icon" type="image/png" href="descarga.png">
+  <script type="module">
+    // Importar Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // Configuración de tu Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyAQWCuqqR8WPhAGUSDFb_32E1IATKA0ZCk",
+      authDomain: "proyecto-control-asistencias.firebaseapp.com",
+      projectId: "proyecto-control-asistencias",
+      storageBucket: "proyecto-control-asistencias.appspot.com",
+      messagingSenderId: "558101563015",
+      appId: "1:558101563015:web:2ba0586e1c803160701a22",
+      measurementId: "G-KCSE19ZVWX"
+    };
+
+    // Inicializar Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Función de login
+    window.loginAdmin = function () {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const errorMsg = document.getElementById("error-message");
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then((userCredential) => {
+          // ✅ Si login es correcto
+          window.location.href = "admin.html";
+        })
+        .catch((error) => {
+          // ❌ Mostrar error real
+          console.error("Error de login:", error.code, error.message);
+          errorMsg.textContent = "❌ " + error.message;
+          errorMsg.style.display = "block";
+        });
+    };
+  </script>
+</head>
+<body>
+  <div class="login-container">
+    <h2>INICIO DE SESION</h2>
+    <div class="form-group">
+      <input type="email" id="email" placeholder="Correo electrónico" required>
+    </div>
+    <div class="form-group">
+      <input type="password" id="password" placeholder="Contraseña" required>
+    </div>
+    <button onclick="loginAdmin()">Iniciar Sesión</button>
+    <p id="error-message"></p>
+  </div>
+</body>
+</html>
