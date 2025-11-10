@@ -8,23 +8,16 @@
    <link rel="icon" type="image/png" href="descarga.png">
   <script type="module">
     // Importar Firebase
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
+   
+ //esta parte esta en configuracion de tu proyecto en firebase.
+    
     // Configuración de tu Firebase
     const firebaseConfig = {
-      apiKey: "AIzaSyAQWCuqqR8WPhAGUSDFb_32E1IATKA0ZCk",
-      authDomain: "proyecto-control-asistencias.firebaseapp.com",
-      projectId: "proyecto-control-asistencias",
-      storageBucket: "proyecto-control-asistencias.appspot.com",
-      messagingSenderId: "558101563015",
-      appId: "1:558101563015:web:2ba0586e1c803160701a22",
-      measurementId: "G-KCSE19ZVWX"
+      //esta parte esta en configuracion de tu proyecto en firebase
     };
 
     // Inicializar Firebase
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+    //esta parte esta en configuracion de tu proyecto en firebase.
 
     // Función de login
     window.loginAdmin = function () {
@@ -60,3 +53,4 @@
   </div>
 </body>
 </html>
+
